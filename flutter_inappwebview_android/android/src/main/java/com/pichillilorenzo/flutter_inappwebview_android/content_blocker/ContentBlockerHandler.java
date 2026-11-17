@@ -85,8 +85,13 @@ public class ContentBlockerHandler {
             Matcher m = trigger.getUrlFilterPatternCompiled().matcher(url);
             if (m.matches()) {
 
-                if (!resourceTypes.isEmpty() && !resourceTypes.contains(responseResourceType)) {
-                    return null;
+                if (!resourceTypes.isEmpty()) {
+                    if (responseResourceType == null) {
+                        responseResourceType = getResourceTypeFromUrl(request);
+                    }
+                    if (!resourceTypes.contains(responseResourceType)) {
+                        return null;
+                    }
                 }
                 if (!trigger.getIfDomain().isEmpty()) {
                     boolean matchFound = false;
@@ -276,8 +281,8 @@ public class ContentBlockerHandler {
     
     @Nullable
     public WebResourceResponse checkUrl(final InAppWebView webView, WebResourceRequestExt request) throws URISyntaxException, InterruptedException, MalformedURLException {
-        ContentBlockerTriggerResourceType responseResourceType = getResourceTypeFromUrl(request);
-        return checkUrl(webView, request, responseResourceType);
+        // HEAD request only when needed
+        return checkUrl(webView, request, (ContentBlockerTriggerResourceType) null);
     }
 
     @Nullable
